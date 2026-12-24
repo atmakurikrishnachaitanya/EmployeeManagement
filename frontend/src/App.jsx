@@ -21,17 +21,13 @@ function App() {
     const [editId, setEditId] = useState(null);
 
     // 1. GET ALL EMPLOYEES
-    const fetchEmployees = async () => {
-        try {
-            const response = await axios.get(API_URL);
-
-            setEmployees(response.data);
-
-        } catch (error) {
-            alert("Unable to fetch employees");
-            console.log(error);
-        }
-    };
+   axios.get(`${API_URL}/api/employees`)
+.then(response => {
+    setEmployees(response.data);
+})
+.catch(error => {
+    console.log("Error fetching employees:", error);
+});
 
     // Load employees when component starts
     useEffect(() => {
