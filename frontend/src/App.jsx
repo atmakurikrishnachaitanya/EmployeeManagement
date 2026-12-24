@@ -1,11 +1,11 @@
 
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import axios from "axios";
 import "./App.css";
 
 // Backend API URL
-//const API_URL = "http://localhost:5000/api/employees";
 const API_URL = import.meta.env.VITE_API_URL;
+const EMPLOYEES_URL = `${API_URL}/api/employees`;
 function App() {
 
     // State variables
@@ -20,19 +20,19 @@ function App() {
 
     const [editId, setEditId] = useState(null);
 
-    // 1. GET ALL EMPLOYEES
-   axios.get(`${API_URL}/api/employees`)
-.then(response => {
-    setEmployees(response.data);
-})
-.catch(error => {
-    console.log("Error fetching employees:", error);
-});
+    const fetchEmployees = useCallback(async () => {
+        try {
+            const response = await axios.get(EMPLOYEES_URL);
+            setEmployees(response.data);
+        } catch (error) {
+            console.log("Error fetching employees:", error);
+        }
+    }, []);
 
     // Load employees when component starts
     useEffect(() => {
         fetchEmployees();
-    }, []);
+    }, [fetchEmployees]);
 
     // Handle input changes
     const handleChange = (e) => {
@@ -55,7 +55,7 @@ function App() {
 
                 // UPDATE
                 await axios.put(
-                    `${API_URL}/${editId}`,
+                    `${EMPLOYEES_URL}/${editId}`,
                     {
                         ...form,
                         salary: Number(form.salary)
@@ -68,7 +68,7 @@ function App() {
 
                 // INSERT
                 await axios.post(
-                    API_URL,
+                    EMPLOYEES_URL,
                     {
                         ...form,
                         salary: Number(form.salary)
@@ -123,7 +123,7 @@ function App() {
 
         try {
 
-            await axios.delete(`${API_URL}/${id}`);
+            await axios.delete(`${EMPLOYEES_URL}/${id}`);
 
             alert("Employee Deleted Successfully");
 
